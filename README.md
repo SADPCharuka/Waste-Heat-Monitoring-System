@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Raspberry Pi Realtime Monitor
 
 A ready-to-run Raspberry Pi project with:
@@ -250,3 +251,6 @@ That uses mock data by default.
 - Docker mode is mainly for development and uses mock data by default.
 - The dashboard is a lightweight static frontend served by FastAPI.
 - If you later want a separate React app, the backend API and WebSocket are already ready for it.
+=======
+# Waste-Heat-Monitoring-System
+>>>>>>> 64f0b97ca0926fec00ba7355ab0b4b54f716d26d
