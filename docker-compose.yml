@@ -1,0 +1,17 @@
+services:
+  raspi-monitor:
+    build: .
+    container_name: raspi-monitor
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      DB_PATH: /data/sensor_data.db
+      READ_INTERVAL_SECONDS: 1.0
+      ENABLE_LOCAL_INA219: "false"
+      ENABLE_MOCK_SENSOR: "true"
+      DEVICE_NAME: docker-monitor
+    volumes:
+      - ./data:/data

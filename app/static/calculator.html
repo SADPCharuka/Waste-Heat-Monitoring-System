@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TEC Power Calculator</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:30px;
+    font-family:Arial, sans-serif;
+    background:
+      radial-gradient(circle at top right,#2c4da7 0%,transparent 30%),
+      linear-gradient(135deg,#0e1831,#1d3470,#132033);
+    color:white;
+    min-height:100vh;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.header{
+    margin-bottom:30px;
+}
+
+.header h1{
+    margin:0;
+    font-size:42px;
+}
+
+.header p{
+    color:#c8d2e6;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:16px;
+    padding:25px;
+    margin-bottom:25px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.input-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.input-group label{
+    margin-bottom:8px;
+    color:#c8d2e6;
+}
+
+.input-group input{
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#162342;
+    color:white;
+    font-size:16px;
+}
+
+.calculate-btn{
+    margin-top:25px;
+    background:#3f86ff;
+    border:none;
+    color:white;
+    padding:15px 25px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+}
+
+.calculate-btn:hover{
+    background:#5d9cff;
+}
+
+.results-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    margin-top:20px;
+}
+
+.result-card{
+    background:#162342;
+    border-radius:14px;
+    padding:20px;
+}
+
+.result-card span{
+    display:block;
+    color:#c8d2e6;
+    margin-bottom:10px;
+}
+
+.result-card strong{
+    font-size:30px;
+    color:#54e07e;
+}
+
+.formula-box{
+    margin-top:25px;
+    background:#111d38;
+    padding:20px;
+    border-radius:14px;
+}
+
+.formula-box h3{
+    margin-top:0;
+}
+
+.formula-box p{
+    color:#c8d2e6;
+    line-height:1.8;
+}
+
+.back-btn{
+    display:inline-block;
+    margin-bottom:20px;
+    color:white;
+    text-decoration:none;
+    background:rgba(255,255,255,0.12);
+    padding:12px 18px;
+    border-radius:10px;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.22);
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<a href="/" class="back-btn">
+← Back to Dashboard
+</a>
+
+<div class="header">
+<h1>⚡ TEC / Peltier Power Calculator</h1>
+<p>
+Realtime estimation of voltage, current, power, and energy generation
+from TEC modules using temperature differential.
+</p>
+</div>
+
+<div class="card">
+
+<div class="grid">
+
+<div class="input-group">
+<label>Hot Side Temperature (°C)</label>
+<input type="number" id="hotTemp" placeholder="e.g. 120">
+</div>
+
+<div class="input-group">
+<label>Cold Side Temperature (°C)</label>
+<input type="number" id="coldTemp" placeholder="e.g. 30">
+</div>
+
+<div class="input-group">
+<label>Number of TEC Units (Parallel)</label>
+<input type="number" id="tecUnits" placeholder="e.g. 4">
+</div>
+
+<div class="input-group">
+<label>Operating Hours</label>
+<input type="number" id="operatingHours" value="24">
+</div>
+
+</div>
+
+<button class="calculate-btn" onclick="calculateTEC()">
+Calculate Output
+</button>
+
+</div>
+
+<div class="results-grid">
+
+<div class="result-card">
+<span>Temperature Difference (ΔT)</span>
+<strong id="deltaTResult">--</strong>
+</div>
+
+<div class="result-card">
+<span>Current Output (mA)</span>
+<strong id="currentmAResult">--</strong>
+</div>
+
+<div class="result-card">
+<span>Current Output (A)</span>
+<strong id="currentAResult">--</strong>
+</div>
+
+<div class="result-card">
+<span>Voltage Output</span>
+<strong id="voltageResult">--</strong>
+</div>
+
+<div class="result-card">
+<span>Power Output</span>
+<strong id="powerResult">--</strong>
+</div>
+
+<div class="result-card">
+<span>Daily Energy</span>
+<strong id="energyResult">--</strong>
+</div>
+
+</div>
+
+<div class="formula-box">
+
+<h3>Implemented Formulas</h3>
+
+<p>
+ΔT = Hot Temperature − Cold Temperature
+</p>
+
+<p>
+Current (mA) = 2.6 × ΔT × Number of TEC Units
+</p>
+
+<p>
+Current (A) = Current (mA) / 1000
+</p>
+
+<p>
+Voltage (V) = 0.020 × ΔT × Number of TEC Units
+</p>
+
+<p>
+Power (W) = Voltage × Current (A)
+</p>
+
+<p>
+Energy (Wh) = Power × Operating Hours
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+function calculateTEC(){
+
+    const hotTemp =
+        Number(document.getElementById('hotTemp').value);
+
+    const coldTemp =
+        Number(document.getElementById('coldTemp').value);
+
+    const tecUnits =
+        Number(document.getElementById('tecUnits').value);
+
+    const operatingHours =
+        Number(document.getElementById('operatingHours').value) || 24;
+
+    if(
+        isNaN(hotTemp) ||
+        isNaN(coldTemp) ||
+        isNaN(tecUnits)
+    ){
+        alert('Please enter valid values.');
+        return;
+    }
+
+    // FORMULAS
+
+    const deltaT =
+        hotTemp - coldTemp;
+
+    const K_CURRENT = 2.6;
+
+    const K_VOLTAGE = 0.020;
+
+    const currentmA =
+        K_CURRENT * deltaT * tecUnits;
+
+    const currentA =
+        currentmA / 1000;
+
+    // CORRECTED VOLTAGE FORMULA
+    const voltage =
+        K_VOLTAGE * deltaT * tecUnits;
+
+    const power =
+        voltage * currentA;
+
+    const energy =
+        power * operatingHours;
+
+    // UI UPDATE
+
+    document.getElementById('deltaTResult').textContent =
+        deltaT.toFixed(2) + ' °C';
+
+    document.getElementById('currentmAResult').textContent =
+        currentmA.toFixed(2) + ' mA';
+
+    document.getElementById('currentAResult').textContent =
+        currentA.toFixed(4) + ' A';
+
+    document.getElementById('voltageResult').textContent =
+        voltage.toFixed(2) + ' V';
+
+    document.getElementById('powerResult').textContent =
+        power.toFixed(4) + ' W';
+
+    document.getElementById('energyResult').textContent =
+        energy.toFixed(4) + ' Wh';
+}
+
+</script>
+
+</body>
+</html>

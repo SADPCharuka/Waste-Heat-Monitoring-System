@@ -1,0 +1,20 @@
+[Unit]
+Description=Raspberry Pi Realtime Monitor
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/raspi-realtime-monitor
+Environment=HOST=0.0.0.0
+Environment=PORT=8000
+Environment=DB_PATH=/home/pi/raspi-realtime-monitor/sensor_data.db
+Environment=READ_INTERVAL_SECONDS=1.0
+Environment=ENABLE_LOCAL_INA219=true
+Environment=ENABLE_MOCK_SENSOR=false
+Environment=DEVICE_NAME=raspberry-pi-monitor
+ExecStart=/home/pi/raspi-realtime-monitor/.venv/bin/python /home/pi/raspi-realtime-monitor/run.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

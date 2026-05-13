@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waste Heat to Electricity Monitoring & Calculation system</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-card">
+      <div>
+        <h1>Waste Heat to Electricity Monitoring & Calculation system</h1>
+        <p>Live Raspberry Pi + INA219 energy recovery monitoring dashboard</p>
+
+        <div class="mode-row">
+          <span class="mode-pill active">▧ Single System</span>
+          <span class="mode-pill">⚡ Live Power</span>
+          <span class="mode-pill">▦ System Metrics</span>
+	  <span class="mode-pill" onclick="window.location.href='/static/calculator.html'">Open TEC Calculator</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div id="clockTime" class="clock-time">--:--:--</div>
+        <div id="clockDate" class="clock-date">Loading date...</div>
+        <div class="icon-actions">
+          <button title="Download">⇩</button>
+          <button title="Settings">⚙</button>
+          <button class="alert-action" title="Alerts">⚠<span id="alertCount">0</span></button>
+        </div>
+        <div class="connection-row">
+          <span id="connectionStatus" class="status-pill warn">Connecting...</span>
+          <span id="lastUpdated" class="status-pill">No data yet</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="top-grid">
+        <article class="glass-card metric-card"><div><span>System Status</span><strong id="systemStatus" class="good">✓ Operational</strong></div></article>
+        <article class="glass-card metric-card"><div><span>Bus Voltage</span><strong id="busVoltageHero">--</strong></div><b class="icon good">ϟ</b></article>
+        <article class="glass-card metric-card"><div><span>Current</span><strong id="currentHero">--</strong></div><b class="icon blue">≈</b></article>
+        <article class="glass-card metric-card"><div><span>Power Output</span><strong id="powerHero" class="good">--</strong></div><b class="icon good">⚡</b></article>
+        <article class="glass-card metric-card"><div><span>CPU Temp.</span><strong id="cpuTempHero" class="warm">--</strong></div><b class="icon warm">♨</b></article>
+      </section>
+
+      <section class="glass-card status-card">
+        <h2>Current System Status</h2>
+        <div class="status-lines">
+          <span>Device Name</span><strong id="deviceName">--</strong>
+          <span>Source</span><strong id="sourceName">--</strong>
+          <span>Power Condition</span><strong id="powerCondition" class="good">--</strong>
+          <span>Raspberry Pi Load</span><strong id="piLoad">--</strong>
+        </div>
+      </section>
+
+      <section class="glass-card calculations-card">
+        <h2>Power Calculations</h2>
+        <div class="formula-box"><span>Electrical Power:</span><code id="powerFormula">P = V × I = --</code></div>
+        <div class="formula-box"><span>Shunt Voltage:</span><code id="shuntFormula">V_shunt = --</code></div>
+        <div class="formula-box"><span>Hourly Projection:</span><code id="hourlyProjection">-- Wh/hour</code></div>
+        <div class="formula-box"><span>Daily Projection:</span><code id="dailyProjection">-- Wh/day</code></div>
+      </section>
+
+      <section class="chart-grid">
+        <article class="glass-card chart-card"><div class="section-head"><h2>⚡ Live Power History</h2></div><canvas id="powerChart" width="1100" height="320"></canvas></article>
+        <article class="glass-card chart-card"><div class="section-head"><h2>Voltage / Current History</h2></div><canvas id="sensorChart" width="1100" height="320"></canvas></article>
+        <article class="glass-card chart-card"><div class="section-head"><h2>Raspberry Pi System Usage</h2></div><canvas id="systemChart" width="1100" height="320"></canvas></article>
+      </section>
+
+      <section class="glass-card alerts-card">
+        <h2>⚠ Recent Alerts</h2>
+        <div id="alertList" class="alert-list">
+          <div class="alert-item info"><strong>Waiting for live sensor stream</strong><span>Dashboard will update automatically when WebSocket data arrives.</span></div>
+        </div>
+      </section>
+
+      <section class="glass-card raw-card">
+        <h2>Live Raw Metrics</h2>
+        <div class="raw-grid">
+          <div class="raw-metric"><span>Bus Voltage</span><strong id="busVoltage">--</strong></div>
+          <div class="raw-metric"><span>Current</span><strong id="currentMa">--</strong></div>
+          <div class="raw-metric"><span>Power</span><strong id="powerMw">--</strong></div>
+          <div class="raw-metric"><span>Shunt Voltage</span><strong id="shuntVoltage">--</strong></div>
+          <div class="raw-metric"><span>CPU</span><strong id="cpuPercent">--</strong></div>
+          <div class="raw-metric"><span>RAM</span><strong id="ramPercent">--</strong></div>
+          <div class="raw-metric"><span>Disk</span><strong id="diskPercent">--</strong></div>
+          <div class="raw-metric"><span>CPU Temp</span><strong id="cpuTemp">--</strong></div>
+        </div>
+      </section>
+
+      <section class="glass-card table-card">
+        <div class="section-head"><h2>Latest Records</h2><button id="reloadHistoryBtn" class="ghost-btn">Reload history</button></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Time</th><th>Source</th><th>Voltage</th><th>Current</th><th>Power</th><th>CPU</th><th>RAM</th><th>Disk</th></tr></thead><tbody id="historyBody"></tbody></table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
